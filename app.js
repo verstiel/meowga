@@ -1,9 +1,6 @@
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = "everyday-stretch";
 
-// While this is true, finished workouts are not added to the history.
-const TEST_MODE = true;
-
 // ---------- Saved sets, settings and history ----------
 
 function newItem(poseId, seconds = 30) {
@@ -18,6 +15,7 @@ const DEFAULT_SETTINGS = {
   preview: 10, switchTime: 8,
   voice: true, voiceName: "", voiceSpeed: 1, // an empty name means the device's own choice
   music: true, musicVolume: 40,
+  recordActivity: true, // off means finished workouts are not added to the history
 };
 
 function defaults() {
@@ -156,8 +154,8 @@ function historyText() {
 }
 
 function recordWorkout() {
-  if (TEST_MODE) {
-    $("doneNote").textContent = "Test mode is on, so this session was not counted.";
+  if (!state.recordActivity) {
+    $("doneNote").textContent = "Record activity is off, so this session was not counted.";
     return;
   }
   const today = dayKey(new Date());
@@ -653,13 +651,14 @@ function setUpScreens() {
     showTab("add");
   };
   for (const key of ["preview", "switchTime"]) {
-    $(key).onchange = () => { state[key] = readNumber($(key)); save(); updateSummary(); };
+    $(key).onchange = () => { state[key] = readNumber($(key)); save(); };
   }
   $("voice").onchange = () => { state.voice = $("voice").checked; save(); showSettings(); };
   $("voiceName").onchange = () => { state.voiceName = $("voiceName").value; save(); testVoice(); };
   $("voiceSpeed").onchange = () => { state.voiceSpeed = Number($("voiceSpeed").value); save(); testVoice(); };
   $("music").onchange = () => { setMusic($("music").checked); sampleMusic(); };
   $("musicVolume").oninput = () => { state.musicVolume = Number($("musicVolume").value); save(); sampleMusic(); };
+  $("recordActivity").onchange = () => { state.recordActivity = $("recordActivity").checked; save(); };
   $("playerMusic").onclick = () => setMusic(!state.music);
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = showVoices; // the list can load late
   $("testSound").onclick = testVoice;
@@ -672,7 +671,6 @@ function setUpScreens() {
   };
   setUpDragging();
   setUpCopying();
-  for (const badge of document.querySelectorAll(".badge")) badge.hidden = !TEST_MODE;
   $("monthBack").onclick = () => changeMonth(-1);
   $("monthNext").onclick = () => changeMonth(1);
   showSettings();
@@ -686,6 +684,7 @@ function showSettings() {
   $("voiceSpeed").value = state.voiceSpeed;
   for (const id of ["voiceName", "voiceSpeed", "testSound"]) $(id).disabled = !state.voice;
   $("music").checked = state.music;
+  $("recordActivity").checked = state.recordActivity;
   $("musicVolume").value = state.musicVolume;
   $("musicVolume").disabled = !state.music;
   $("playerMusic").setAttribute("aria-pressed", state.music);

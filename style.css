@@ -33,7 +33,7 @@ button { cursor: pointer; }
 button:active { background: var(--line); }
 button:disabled { opacity: .35; }
 .primary, .primary:active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
-small, .badge { color: var(--muted); }
+small { color: var(--muted); }
 
 /* Menu along the bottom */
 #nav { position: fixed; inset: auto 0 0; z-index: 2; display: flex; height: var(--nav); padding: 0 max(0px, calc(50% - 280px)) env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--line); }
@@ -69,8 +69,6 @@ small, .badge { color: var(--muted); }
 .disc svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .disc .filled { fill: currentColor; stroke: none; }
 .homeCard .name { padding: 20px 0 8px; }
-#home .badge { margin-top: 9px; font-size: 12px; }
-.badge { margin-top: 12px; font-size: 14px; }
 /* Every screen with a landscape header */
 #choose, #style, #build, #history, #settings { min-height: 100dvh; max-width: none; padding: 0 0 calc(var(--nav) + 16px); display: flex; flex-direction: column; align-items: center; }
 #choose > :not(.top), #style > :not(.cover), #build > :not(.top), #history > :not(.top), #settings > :not(.top) { width: calc(100% - 32px); max-width: 528px; }
@@ -213,7 +211,6 @@ details .row button { font-size: 14px; padding: 8px 4px; }
 #historyText { font-size: 17px; }
 #historyText strong { margin-right: 4px; font-size: 44px; line-height: 1.1; }
 #calendar { position: relative; margin-top: -58px; padding: 12px; background: var(--white); border-radius: 18px; box-shadow: var(--shadow); }
-#history .badge { text-align: center; }
 .monthRow { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .monthRow h2 { font-size: 17px; }
 .monthRow button { width: 44px; padding: 0; font-size: 24px; line-height: 1; background: none; }
@@ -291,7 +288,7 @@ details .row button { font-size: 14px; padding: 8px 4px; }
   #home { display: grid; grid-template-columns: 2fr 3fr; grid-template-rows: 1fr auto auto auto auto 1fr; justify-items: center; }
   #home .view { grid-column: 1; grid-row: 1 / -1; height: 100%; }
   #home > :not(.view) { grid-column: 2; }
-  #home h1 { grid-row: 2; margin: 0 0 8px; } .week { grid-row: 3; } .homeCards { grid-row: 4; } #home .badge { grid-row: 5; }
+  #home h1 { grid-row: 2; margin: 0 0 8px; } .week { grid-row: 3; } .homeCards { grid-row: 4; }
   .homeCards { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
   .homeCard { height: 112px; font-size: 15px; }
   #done { padding-bottom: calc(var(--nav) + 8px); gap: 6px; }

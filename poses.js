@@ -373,6 +373,18 @@ const CATEGORIES = [
   { name: "Rest", poses: ["relaxation", "easySeat"] },
 ];
 
+// Gives each pose its letter in a "Copy my sets" code. Only ever add to the end. Moving or
+// deleting one would change what old codes mean.
+const POSE_ORDER = [
+  "kneeHug", "figureFourPull", "figureFour", "crossedLegRaise", "lowLunge", "sideLunge",
+  "lizard", "lizardQuad", "camel", "catCow", "downDog", "childsPose", "oneLegFold",
+  "shoulderStretch", "threadNeedle", "walkTheDog", "hamstring", "kneelingHamstring", "pigeon",
+  "butterfly", "reachBacks", "bridge", "lyingTwist", "relaxation", "mountain", "raisedArms",
+  "forwardFold", "chair", "plank", "cobra", "sphinx", "threeLegDog", "highLunge", "warrior2",
+  "reverseWarrior", "triangle", "tree", "kneeLift", "warrior3", "dancer", "seatedFold",
+  "easySeat",
+];
+
 // The starting routine, in the order the poses were requested. [pose, seconds]
 const DEFAULT_ROUTINE = [
   ["kneeHug", 30], ["figureFourPull", 30], ["figureFour", 30], ["crossedLegRaise", 30],

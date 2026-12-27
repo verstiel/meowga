@@ -718,30 +718,92 @@ function testVoice() {
 
 // ---------- Copy sets to another device ----------
 
-// The sets become one line of plain letters, so a message or email cannot change it.
-const CODE_START = "MEOWGA1.";
+// A code looks like MEOWGA2-Everyday.20stretch-1abc45d30.0x2-k3f: the start, then a name and
+// its poses for each set, then three check letters. In the poses part, the first digit is the
+// difficulty and each letter is a pose. After a pose comes only what differs from 30 seconds
+// on both sides, 1 set, switched on: "45" is the time, "30.0" is left and right, "x2" is two
+// sets, and "o" is off. Only letters, digits, dots and dashes, so a message cannot change it.
+const CODE_START = "MEOWGA2-";
+const POSE_LETTERS = "abcdefghijklmnpqrstuvwyzABCDEFGHIJKLMNOPQRSTUVWXY"; // no o or x. Z starts a second round
+const DIFFICULTIES = ["", "Easy", "Medium", "Hard"];
+
+function poseToCode(poseId) {
+  const place = POSE_ORDER.indexOf(poseId);
+  if (place < 0) throw new Error(`${poseId} is missing from POSE_ORDER`);
+  return place < POSE_LETTERS.length ? POSE_LETTERS[place] : `Z${POSE_LETTERS[place - POSE_LETTERS.length]}`;
+}
+
+function itemToCode({ poseId, on, seconds, left = seconds, right = seconds, sets }) {
+  if (!POSES[poseId].base) left = right = seconds;
+  const time = left !== right ? `${left}.${right}` : left === 30 ? "" : left;
+  return `${poseToCode(poseId)}${time}${sets > 1 ? `x${sets}` : ""}${on ? "" : "o"}`;
+}
+
+// Letters and digits stay as they are. Anything else becomes a dot and two hex digits per byte.
+const nameToCode = name => Array.from(new TextEncoder().encode(name), byte => {
+  const letter = String.fromCharCode(byte);
+  return /[A-Za-z0-9]/.test(letter) ? letter : `.${byte.toString(16).padStart(2, "0")}`;
+}).join("");
+
+function checkLetters(text) {
+  let sum = 0;
+  for (const letter of text) sum = (sum * 31 + letter.charCodeAt(0)) % 46649;
+  return sum.toString(36).padStart(3, "0");
+}
 
 function setsToCode(sets) {
-  const short = sets.map(({ name, difficulty, items }) =>
-    [name, difficulty, items.map(item => [item.poseId, item.on ? 1 : 0, item.seconds, item.left ?? item.seconds, item.right ?? item.seconds, item.sets])]);
-  const bytes = new TextEncoder().encode(JSON.stringify(short));
-  return CODE_START + btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""));
+  const parts = sets.map(({ name, difficulty, items }) =>
+    `${nameToCode(name)}-${Math.max(0, DIFFICULTIES.indexOf(difficulty))}${items.map(itemToCode).join("")}`);
+  const code = CODE_START + parts.join("-");
+  return `${code}-${checkLetters(code)}`;
+}
+
+function wholeNumber(value, min, max) {
+  if (!Number.isInteger(value) || value < min || value > max) throw new Error("bad number");
+  return value;
+}
+
+function codeToItem([, letters, time, right, sets, off]) {
+  const place = POSE_LETTERS.indexOf(letters.at(-1)) + (letters.length > 1 ? POSE_LETTERS.length : 0);
+  if (!POSE_ORDER[place]) throw new Error("newer");
+  const item = newItem(POSE_ORDER[place], wholeNumber(Number(time ?? 30), 0, 600));
+  if (right) item.right = wholeNumber(Number(right), 0, 600);
+  item.seconds ||= item.right || 30;
+  item.sets = wholeNumber(Number(sets ?? 1), 1, 10);
+  item.on = !off;
+  return item;
 }
 
 // Throws an error if the code is damaged or incomplete.
 function codeToSets(text) {
   const code = text.replace(/\s/g, "");
-  if (!code.startsWith(CODE_START)) throw new Error("not a set code");
-  const bytes = Uint8Array.from(atob(code.slice(CODE_START.length)), letter => letter.charCodeAt(0));
-  const whole = (value, min, max) => {
-    if (!Number.isInteger(value) || value < min || value > max) throw new Error("bad number");
-    return value;
-  };
+  if (code.startsWith("MEOWGA1.")) return oldCodeToSets(code);
+  const end = code.lastIndexOf("-");
+  if (!code.startsWith(CODE_START) || checkLetters(code.slice(0, end)) !== code.slice(end + 1)) throw new Error("damaged");
+  const parts = code.slice(CODE_START.length, end).split("-");
+  const sets = [];
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    const poses = parts[i + 1].slice(1);
+    const found = [...poses.matchAll(/(Z?[a-np-wyzA-Y])(?:(\d+)(?:\.(\d+))?)?(?:x(\d+))?(o)?/g)];
+    if (found.map(match => match[0]).join("") !== poses) throw new Error("damaged");
+    sets.push({
+      name: decodeURIComponent(parts[i].replaceAll(".", "%")) || "Untitled set",
+      difficulty: DIFFICULTIES[parts[i + 1][0]] ?? "",
+      items: found.map(codeToItem),
+    });
+  }
+  return sets;
+}
+
+// Codes copied before the short ones, which start with MEOWGA1.
+function oldCodeToSets(code) {
+  const bytes = Uint8Array.from(atob(code.slice(8)), letter => letter.charCodeAt(0));
   return JSON.parse(new TextDecoder().decode(bytes)).map(([name, difficulty, items]) => ({
     name: String(name).trim().slice(0, 50) || "Untitled set",
-    difficulty: ["Easy", "Medium", "Hard"].includes(difficulty) ? difficulty : "",
+    difficulty: DIFFICULTIES.includes(difficulty) ? difficulty : "",
     items: items.filter(([poseId]) => Object.hasOwn(POSES, poseId)).map(([poseId, on, seconds, left, right, sets]) => ({
-      poseId, on: Boolean(on), seconds: whole(seconds, 0, 600), left: whole(left, 0, 600), right: whole(right, 0, 600), sets: whole(sets, 1, 10),
+      poseId, on: Boolean(on), seconds: wholeNumber(seconds, 0, 600), left: wholeNumber(left, 0, 600),
+      right: wholeNumber(right, 0, 600), sets: wholeNumber(sets, 1, 10),
     })),
   }));
 }
@@ -793,8 +855,10 @@ function setUpCopying() {
       const added = addSets(codeToSets(box.value));
       $("copyNote").textContent = added ? `Added ${added} ${added === 1 ? "set" : "sets"}. See Workout.` : "You already have these sets.";
       $("addCode").hidden = box.hidden = true;
-    } catch {
-      $("copyNote").textContent = "That text is not complete. Copy it again and paste all of it.";
+    } catch (error) {
+      $("copyNote").textContent = error.message === "newer"
+        ? "These sets have a pose this version does not know yet. Close the app, open it again, and retry."
+        : "That text is not complete. Copy it again and paste all of it.";
     }
   };
 }

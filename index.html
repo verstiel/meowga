@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5f9a9d">
+  <title>Meowga</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="home">
+    <div class="view" data-landscape="home"></div>
+    <h1>Stretch first, sleep later!</h1>
+    <section class="week">
+      <p>Your last 7 days</p>
+      <div id="weekDays"></div>
+    </section>
+    <div class="homeCards" id="homeCards">
+      <button class="homeCard" data-minutes="5">
+        <span class="art" data-landscape="short"><span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="filled" d="M12 12V5.5a6.5 6.5 0 0 1 3.25.87z"/></svg></span></span>
+        <span class="name">5 min</span>
+      </button>
+      <button class="homeCard" data-minutes="10">
+        <span class="art" data-landscape="medium"><span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="filled" d="M12 12V5.5a6.5 6.5 0 0 1 5.63 3.25z"/></svg></span></span>
+        <span class="name">10 min</span>
+      </button>
+      <button class="homeCard" data-minutes="0">
+        <span class="art" data-landscape="full"><span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle class="filled" cx="12" cy="12" r="6.5"/></svg></span></span>
+        <span class="name">Full set</span>
+      </button>
+      <button class="homeCard" id="toBuild">
+        <span class="art" data-landscape="build"><span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></span>
+        <span class="name">Build a set</span>
+      </button>
+    </div>
+    <p class="badge">Test mode. Sessions are not counted.</p>
+  </main>
+
+  <main id="choose" hidden>
+    <header class="top" data-landscape="header">
+      <h1>Pick a Set</h1>
+      <p id="lengthLabel">How much time do you have?</p>
+    </header>
+    <div class="options" id="lengths" role="group" aria-labelledby="lengthLabel">
+      <button data-minutes="5">5 min</button>
+      <button data-minutes="10">10 min</button>
+      <button data-minutes="0">Full</button>
+    </div>
+    <h2>My sets</h2>
+    <p id="noSets">You have no saved sets yet.</p>
+    <ul id="setList"></ul>
+    <h2>Yoga styles</h2>
+    <p class="partNote">These always run at full length.</p>
+    <div id="styles">
+      <button id="newSet"><span aria-hidden="true">+</span>Build a new set</button>
+    </div>
+  </main>
+
+  <main id="style" hidden>
+    <header class="cover">
+      <button id="styleBack" aria-label="Back to Pick a Set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="styleName"></h1>
+      <p id="styleAbout"></p>
+      <p id="styleTime"></p>
+      <div id="stylePicture"></div>
+    </header>
+    <div class="styleButtons">
+      <button id="styleStart" class="primary">Start</button>
+      <button id="styleCopy">Copy to my sets</button>
+    </div>
+    <ol id="stylePoses"></ol>
+  </main>
+
+  <main id="build" hidden>
+    <header class="top" data-landscape="header">
+      <div class="titleRow">
+        <h1 id="setTitle"></h1>
+        <input id="setName" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="Set name" hidden>
+        <button id="rename" aria-label="Rename set" title="Rename"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5l3.5 3.5"/></svg></button>
+        <button id="buildDone" aria-label="Save set" title="Save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12.5L20 7.5V20H4zM8 4v5h7V4M7.5 20v-6.5h9V20"/></svg></button>
+      </div>
+      <div class="infoRow">
+        <p id="buildSummary"></p>
+        <select id="difficulty" aria-label="Difficulty">
+          <option value="">Difficulty</option>
+          <option>Easy</option>
+          <option>Medium</option>
+          <option>Hard</option>
+        </select>
+      </div>
+    </header>
+    <div class="tabs">
+      <button id="tabSet" aria-pressed="true"></button>
+      <button id="tabAdd" aria-pressed="false">Add poses</button>
+    </div>
+
+    <section id="setView">
+      <p id="emptySet">Your set is empty. Tap "Add poses" to choose some.</p>
+      <p id="dragHint">Hold and drag a pose to reorder.</p>
+      <ol id="routine"></ol>
+      <details>
+        <summary>More options</summary>
+        <div class="row">
+          <button id="clear">Clear set</button>
+          <button id="reset">Use original list</button>
+          <button id="deleteSet">Delete set</button>
+        </div>
+      </details>
+    </section>
+
+    <section id="addView" hidden>
+      <div id="categories" role="group" aria-label="Body area"></div>
+      <ul id="library"></ul>
+    </section>
+  </main>
+
+  <main id="history" hidden>
+    <header class="top" data-landscape="header">
+      <h1>Activity</h1>
+      <p id="historyText"></p>
+    </header>
+    <div id="calendar">
+      <div class="monthRow">
+        <button id="monthBack" aria-label="Previous month">‹</button>
+        <h2 id="monthName"></h2>
+        <button id="monthNext" aria-label="Next month">›</button>
+      </div>
+      <div id="days"></div>
+    </div>
+    <p class="badge">Test mode. Sessions are not counted.</p>
+  </main>
+
+  <main id="settings" hidden>
+    <header class="top" data-landscape="header">
+      <h1>Settings</h1>
+    </header>
+    <section class="group">
+      <label>Voice <input id="voice" type="checkbox"></label>
+      <label>Speaker <select id="voiceName"></select></label>
+      <label>Speed <select id="voiceSpeed">
+        <option value="0.85">Slow</option>
+        <option value="1">Normal</option>
+        <option value="1.15">Fast</option>
+      </select></label>
+      <button id="testSound">Test voice</button>
+    </section>
+    <section class="group">
+      <label>Music <input id="music" type="checkbox"></label>
+      <label>Volume <input id="musicVolume" type="range" min="5" max="100" step="5"></label>
+    </section>
+    <section class="group">
+      <label>Preview before a pose (sec) <input id="preview" type="number" inputmode="numeric" min="5" max="60"></label>
+      <label>Break between sides (sec) <input id="switchTime" type="number" inputmode="numeric" min="5" max="60"></label>
+    </section>
+    <section class="group">
+      <p>Move your sets to another device</p>
+      <div class="copyButtons"><button id="copySets">Copy my sets</button><button id="pasteSets">Add copied sets</button></div>
+      <p id="copyNote" role="status"></p>
+      <textarea id="setCode" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Copied sets" hidden></textarea>
+      <button id="addCode" class="primary" hidden>Add</button>
+    </section>
+  </main>
+
+  <main id="player" hidden>
+    <div class="topRow"><span id="position"></span><button id="playerMusic" aria-label="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="slash" d="M3 3l18 18"/></svg></button><span id="remaining"></span></div>
+    <div class="track"><div id="progress"></div></div>
+    <p id="phase"></p>
+    <h2 id="poseName"></h2>
+    <p id="sideLabel"></p>
+    <div id="picture"></div>
+    <div class="ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle id="ringLeft" cx="50" cy="50" r="46" pathLength="100"/></svg>
+      <p id="count"></p>
+    </div>
+    <p id="cue"></p>
+    <p id="wakeWarning" hidden>This browser can't keep the screen on. Raise your phone's screen timeout first.</p>
+    <div class="controls">
+      <button id="back">Back</button>
+      <button id="pause" class="primary">Pause</button>
+      <button id="skip">Skip</button>
+    </div>
+    <button id="end" class="quiet">End workout</button>
+  </main>
+
+  <main id="done" hidden>
+    <div class="view" data-landscape="home"></div>
+    <h2>Workout finished</h2>
+    <p id="doneNote"></p>
+    <button id="home-again" class="primary">Back to start</button>
+  </main>
+
+  <nav id="nav" aria-label="Main">
+    <button data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M6 9v11h12V9M10 20v-6h4v6"/></svg>Home</button>
+    <button data-go="choose"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>Workout</button>
+    <button data-go="build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8M8 6v12M5 8v8M16 6v12M19 8v8M2.5 11v2M21.5 11v2"/></svg>Build</button>
+    <button data-go="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3.5V8M16 3.5V8M8 15.5l2.5 2 5-4"/></svg>Activity</button>
+    <button data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button>
+  </nav>
+
+  <script src="poses.js"></script>
+  <script src="scene.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
